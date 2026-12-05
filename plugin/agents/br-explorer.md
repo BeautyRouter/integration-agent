@@ -17,7 +17,7 @@ Return these sections, each with the file paths that prove it:
 
 1. **Platforms and stack:** web, mobile web views, native mobile, desktop. The language, framework, and versions of each.
 2. **Run locally:** the install and run commands, the ports, the services it needs (database, cache, queue), and how they start. Seed users, fixtures, and documented test accounts, with where they are defined. Do not copy a password into your answer: name the file and the line.
-3. **Session and users:** how the server reads the signed-in user and their salon or location, the roles, and whether an email is verified.
+3. **Session and users:** how the server reads the signed-in user and their salon or location, the roles, and whether an email is verified. Where the country of a salon location is stored (a country field, or the country of its address), and whether the app has salons outside the United States.
 4. **Screens:** the main navigation component, the settings pages, the onboarding, and where low stock, inventory, products, and orders show.
 5. **Design system:** the theme file, CSS variables or Tailwind config, the component library, the fonts, the page layout component, and the drawer or modal component.
 6. **Data and jobs:** the database, the ORM or data layer, the migration tool and its naming, the background jobs and scheduler, how settings and secrets are read, and the name of the local env file, with its key names from the example env file and whether `.gitignore` lists it.

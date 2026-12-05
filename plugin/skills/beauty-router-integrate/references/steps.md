@@ -8,6 +8,7 @@ Read `beauty-router-connect` and the Library and Tokens parts of `beauty-router-
 
 Build:
 
+- The US check from step 0, in the app's own naming: one function, read on the server, true only when the signed-in user's salon location is in the United States. For a location elsewhere, the app makes no Beauty Router call and shows nothing of Beauty Router, as Salon locations outside the US in https://docs.beautyrouter.com/guidelines.md says: no `BeautyRouter.init`, no user token, no login, and no note. The login route refuses such a location, and the page never calls it.
 - A server route that logs in the signed-in user with `POST /v1/login`. It takes the user and the salon location from the app's own session, never from the request.
 - `canOrder` and `canManageCompany` from the roles decision, sent on every login.
 - The page's `getUserToken`, which calls that route.
@@ -19,7 +20,7 @@ The server reads the sandbox app token from `BEAUTY_ROUTER_APP_TOKEN`, which the
 
 Through the MCP server: add the app's local origin, such as `http://localhost:3000`, with `update_origins`.
 
-Check that a login with the test user returns a user token, and that a request that names another user is refused.
+Check that a login with the test user returns a user token, and that a request that names another user is refused. Then set the test salon location to another country in the local database, or flip the constant: the page makes no Beauty Router request, the login route refuses, and no Beauty Router entry shows. Set it back.
 
 Guidelines: Users and access, Speed.
 

@@ -26,6 +26,7 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 ### Login
 
 - `POST /v1/login` registers new companies and users, and logs in existing ones. There is no separate registration step, no password, and no email confirmation.
+- Beauty Router works in the United States for now. For a salon location in another country, make no Beauty Router call (no `BeautyRouter.init`, no user token, no login, no product matching, no catalog search) and show nothing of Beauty Router: no navigation item, cart, verification, orders, product or reorder action, mobile web view, or note about it. A link to a Beauty Router page opens your salon software's home page instead. Read the country from your own data on the server. See Salon locations outside the US in https://docs.beautyrouter.com/guidelines.md.
 - Send the salon location's ID as `externalSalonLocationId`. A salon with three locations is three companies, and each one is verified and orders on its own.
 - A user is the combination of the salon location and `externalUserId`. A person who works at two locations is two users.
 - Send only an email the user has verified. If emails must be unique inside a company, check that yourself.

@@ -9,6 +9,7 @@ Run `git log -30 --format=%s` and `git branch -a` yourself, and give `br-explore
 - the platforms (web, mobile web views, native mobile, desktop) and the stack of each;
 - how to install, run, and sign in locally: the commands, the ports, the services it needs, and the seed users or test accounts it finds;
 - how a signed-in user and their salon or location are read on the server, and the roles that exist;
+- where a salon location's country is stored, and whether the app has salons outside the United States;
 - the main navigation, the settings pages, the onboarding, and where low stock or reorders show;
 - the design system: the theme file, CSS variables, the component library, fonts, and the page layout;
 - the database, the ORM, the migration tool, the background jobs, and where settings and secrets are read;
@@ -27,6 +28,15 @@ In the same message as the decisions, ask the user to generate the app's sandbox
 Name the local env file from the scan, and check that git ignores it and does not track it, as the rules say. Then ask them to add `BEAUTY_ROUTER_APP_TOKEN=<the token>` to that file themselves, which keeps the token out of this conversation. When they paste a sandbox token here anyway, append it to the file with the shell, and never repeat it.
 
 Then check it without reading it: `grep -q '^BEAUTY_ROUTER_APP_TOKEN=br-apptoken-sandbox-' <file>` must succeed. The development env file holds only sandbox values. When `grep -q 'br-apptoken-live-' <file>` succeeds, a live token is in it: tell the user to remove it from the file and revoke it, and go on only after they did. A live token belongs only in the file or secret store the user chooses for production at Finish.
+
+## United States only
+
+Beauty Router works in the United States for now. The US check is Required, not a decision: step 1 builds it, and every later step uses it. It needs one answer from the scan:
+
+- When the app stores a country for each salon location, the check reads it.
+- When the app stores no country, ask the user once whether every salon location is in the United States. On yes, the check is one constant in one place, with a comment that it waits for a country field. On no, ask where the country can be read.
+
+Save the answer in `.beauty-router/integration.json` as `decisions.usCheck`: the field the check reads, or `constant`.
 
 ## Decisions
 

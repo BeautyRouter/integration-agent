@@ -17,6 +17,7 @@ The six other Beauty Router skills hold the rules of each part. Each step names 
 - **Secrets in ignored files, unread.** The sandbox app token and webhook secret go only into the project's local env file, and the live ones only into the file or secret store the user chose for production. Before a token or a secret goes into a file in the project, check that git ignores it and does not track it: `git check-ignore -q <file>` succeeds and `git ls-files --error-unmatch <file>` fails. Never open an env file, because it can hold live keys. Check a key with `grep -q '^KEY=' <file>`, and add a line by appending with the shell. Never put a token or a secret in code, in a committed file, in a message, or in the report.
 - **Every route that spends the app token requires the app's signed-in session**, and passes query values through the HTTP client's parameter API.
 - **The app token stays on the server.** It never reaches browser or mobile code.
+- **United States only.** Everything a step adds, including navigation entries, the cart, drawers, verification, banners, onboarding steps, order pages, product and reorder actions, the catalog picker, product matching, mobile web views, and the pages behind the URL templates, runs and shows only when the US check from step 1 passes. A page behind a URL template opens the app's home page for a location outside the US.
 - **The project's own way.** Before each change, follow the patterns in [references/loop.md](references/loop.md). Ask before you add a dependency the project does not have, and before you change any database other than the local development one.
 - **The user tests in a browser, not in a screenshot.** Open each finished step in the user's browser. Screenshots are for your own checks.
 - **No commit or push before Finish**, and then only after the user's yes.
@@ -24,7 +25,7 @@ The six other Beauty Router skills hold the rules of each part. Each step names 
 ## Start
 
 1. Tell the user in three or four sentences what happens: the steps, that they try each one before the next, and how many questions each mode asks.
-2. Read `.beauty-router/integration.json` when it exists. It has the earlier decisions, the finished steps, and the versions. Continue from the first unfinished step, and do not ask again what it already answers.
+2. Read `.beauty-router/integration.json` when it exists. It has the earlier decisions, the finished steps, and the versions. Continue from the first unfinished step, and do not ask again what it already answers. When step 1 is done but `decisions.usCheck` is missing, ask the step 0 US question first, add the US check, and put every Beauty Router entry the app already has behind it before you go on.
 3. Ask for the mode, in one question:
    - **Fast**, the default: one screen of decisions with defaults, and only the questions you cannot answer from the code.
    - **Guided**: each decision on its own, with what each choice changes for the user and the code.
