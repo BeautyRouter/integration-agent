@@ -15,7 +15,7 @@ Prices are not here. They come from offers, in `beauty-router-orders`.
 
 - `GET /v1/catalog/files` and `GET /v1/catalog/search` take the app token, so call them from your server. `GET /v1/catalog/products/{productId}` takes the user token, so your page can call it.
 - The files and the search results have no wholesale prices. Product details and supplier lists have none either. Prices come from `POST /v1/products/offers`.
-- The file links are valid for 1 hour. Download the files within that hour, or call the endpoint again for new links.
+- The file links do not expire. A link changes when a daily run writes a file with new content, so call the endpoint before you download. Read the dates from `generatedAt`, `from`, and `to`, not from the file name.
 - The files are gzip-compressed JSON Lines, with one object per line. Beauty Router generates them daily.
 - Download the full file first. After that, apply the delta every day. If you miss a day, download the full file again.
 - The delta has the products added, changed, or removed in the last 24 hours. A removed product has `removed: true`.
