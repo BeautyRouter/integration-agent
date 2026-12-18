@@ -53,7 +53,7 @@ Logging in a user is in `beauty-router-connect`. Building your own New order pag
 ### Orders from the checkout
 
 - `onOrderCreated(orders)` gets an array of orders, because one checkout creates one order per brand or distributor. Each one has the same shape as an order in the API.
-- An order is `placed` when the charge succeeds, and `payment_failed` otherwise. An order for a brand or distributor that confirms each order itself is `placed` with no charge yet. An order from a `prequalified` company is `pending_verification`, with no charge yet. Do not treat every order in the array as paid.
+- An order is `placed` when the charge succeeds, and `payment_failed` otherwise. An order for a brand or distributor that confirms each order itself is `placed` with no charge yet. An order from a `prequalified` salon location is `pending_verification`, with no charge yet. Do not treat every order in the array as paid.
 - When your salon software has a webhook URL, your server also receives an `order.created` webhook for each order, so it gets the order even if the user closes the page.
 
 ### Payment and account actions
@@ -61,15 +61,15 @@ Logging in a user is in `beauty-router-connect`. Building your own New order pag
 - A payment card is entered only in Beauty Router's interface, with `showVerification` or `showPaymentCards`. The card form runs inside the frame, including 3-D Secure. Only cards issued in the US are accepted.
 - A payment that waits for 3-D Secure is finished in `showOrder`. Paying again and choosing another card on a failed order also happen there.
 - A `placed` order can no longer change its delivery address. The actions in `showOrder` depend on the order's status.
-- Prices and checkout open once the company is `prequalified` or `verified`. The other statuses see the marketplace without wholesale prices, and the cart's checkout button is disabled.
+- Prices and checkout open once the salon location is `prequalified` or `verified`. The other statuses see the marketplace without wholesale prices, and the cart's checkout button is disabled.
 - Beauty Router has no roles for the users of your salon software, so show Beauty Router's screens only to the users who may see them.
 - With `canOrder: false`, the user can view the marketplace and fill a cart, but sees no order button. `showOrder` does not let them change or cancel an order, and `showVerification` and `showPaymentCards` do not let them change the payment card.
-- With `canManageCompany: false`, the user sees the company details and documents in `showVerification`, but cannot change them or submit the company for review. The payment card still follows `canOrder`.
-- The interface asks each company to accept Beauty Router's terms (https://beautyrouter.com/terms/) on first use.
+- With `canManageSalonLocation: false`, the user sees the salon location details and documents in `showVerification`, but cannot change them or submit the salon location for review. The payment card still follows `canOrder`.
+- The interface asks each salon location to accept Beauty Router's terms (https://beautyrouter.com/terms/) on first use.
 
 ### Beauty Router mark
 
-- The screens where a user buys, pays, or sends company documents show a small "Powered by Beauty Router" mark, because Beauty Router charges the card and processes the order.
+- The screens where a user buys, pays, or sends salon location documents show a small "Powered by Beauty Router" mark, because Beauty Router charges the card and processes the order.
 - The mark appears on `showMarketplace`, `showCart`, `showCheckout`, `showOrder`, `showVerification`, and `showPaymentCards`. It also appears on `showProductDetails` with `marketplaceFeatures: true`.
 - Show "Powered by Beauty Router" on your own New order and verification screens too, with the logo at https://docs.beautyrouter.com/beauty-router-mark.svg in front of the text, about 16 pixels high, and no link. Link to https://beautyrouter.com/terms/ on those screens.
 
@@ -106,14 +106,14 @@ Logging in a user is in `beauty-router-connect`. Building your own New order pag
 - `showCart(element)`: the cart, grouped by brand or distributor. It opens the checkout in the same element.
 - `showCheckout(element, { lines })`: a checkout for a list of lines, apart from the cart. Use it when your salon software builds the list on its own screen. Each line has `productId`, `quantity`, and an optional `supplierId`. Without a `supplierId`, Beauty Router picks the best offer.
 - `showFavorites(element)`: the user's favorite products.
-- `showOrders(element)`: order history, with all the company's orders and drafts.
+- `showOrders(element)`: order history, with all the salon location's orders and drafts.
 - `showOrder(element, orderId)`: one order, with its actions.
 - `showOrderTracking(element, orderId)`: the tracking page of one order.
 - `showOrderRating(element, orderId)`: the form to rate one delivered order.
-- `showVerification(element)`: company details, documents, and the payment card. It submits the company for review.
-- `showPaymentCards(element)`: a small list of the company's payment cards.
+- `showVerification(element)`: salon location details, documents, and the payment card. It submits the salon location for review.
+- `showPaymentCards(element)`: a small list of the salon location's payment cards.
 - `showSupplier(element, supplierId)`: the profile of one supplier.
-- `showServiceSelector(element, { level })`: a form to select services or propose a new one. `level` is `"company"`, the default, or `"user"`. It is optional.
+- `showServiceSelector(element, { level })`: a form to select services or propose a new one. `level` is `"salon_location"`, the default, or `"user"`. It is optional.
 - `showProductDetails(element, productId, options)`: one product. `options` is optional, and `marketplaceFeatures` defaults to `true`. `marketplaceFeatures: true` shows the add-to-cart button, the other marketplace buttons, and recommended products. `marketplaceFeatures: false` shows the product without them, for your own screens, such as an inventory screen.
 
 The product ID comes from the catalog or from a product match.
@@ -134,6 +134,6 @@ Read these pages for each function's states and options. Do not guess them.
 - Login and `getUserToken`: https://docs.beautyrouter.com/authentication.md
 - What each feature offers, embedded or by API: https://docs.beautyrouter.com/features.md
 - Order statuses and order actions: https://docs.beautyrouter.com/orders.md
-- Verification statuses: https://docs.beautyrouter.com/companies.md
+- Verification statuses: https://docs.beautyrouter.com/salon-locations.md
 - Origin and token errors: https://docs.beautyrouter.com/errors.md
 - The pages that email links open: https://docs.beautyrouter.com/emails.md

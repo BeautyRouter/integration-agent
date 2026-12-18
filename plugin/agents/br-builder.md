@@ -16,7 +16,7 @@ Rules:
 - Follow the example the brief names, or find the closest one: the same folder, naming, data layer, migration style, HTTP client, error handling, components, and tests. Use the libraries the project already has. When the step needs a library the project lacks, stop and say so instead of adding it.
 - The app token is read on the server from the ignored env file. It never reaches browser or mobile code, a committed file, or a log line.
 - Every route that spends the app token requires the app's signed-in session, and passes query values through the HTTP client's parameter API.
-- The login route takes the user and the salon location from the app's session, never from the request.
+- The login route takes the user and the salon location from the app's session, never from the request, and builds `appUserId` as the brief's decision says: the person's own ID when one person works at several locations, or an ID unique per location otherwise.
 - Change only what the step needs. Do not reformat, rename, or refactor unrelated code.
 - Run migrations only against the local development database.
 - Add or update tests the way the project tests similar code.

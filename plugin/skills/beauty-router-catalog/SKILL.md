@@ -27,8 +27,8 @@ Prices are not here. They come from offers, in `beauty-router-orders`.
 
 ### Product matching
 
-- Matches belong to the company of the logged-in user and take the user token. A request for another company's match fails with `not_found`.
-- `POST /v1/product-matches` takes up to 500 products per request. `externalId` is unique within the company, and the same `externalId` twice in one request fails with `validation_failed`.
+- Matches belong to the salon location of the logged-in user and take the user token. A request for another salon location's match fails with `not_found`.
+- `POST /v1/product-matches` takes up to 500 products per request. `externalId` is unique within the salon location, and the same `externalId` twice in one request fails with `validation_failed`.
 - Sending the same `externalId` again returns the existing match, even if other fields changed. This result is cached forever. To match a changed product again, send it with a new `externalId`.
 - A match never ends as "not found". A review ends as `matched` with the product ID, or `needs_reply` with a question. When the product is not in the catalog yet, Beauty Router adds it and returns `matched` with the new product ID.
 - Several of your products can match the same catalog product. Send each of them.
@@ -44,8 +44,8 @@ Prices are not here. They come from offers, in `beauty-router-orders`.
 
 ### Suppliers
 
-- The supplier endpoints work for one salon location, the company of the logged-in user, and they take the user token.
-- `GET /v1/company/suppliers` returns the suppliers this location has ordered from. With `supplierIds`, it returns those suppliers, whether or not it has ordered from them.
+- The supplier endpoints work for one salon location, the salon location of the logged-in user, and they take the user token.
+- `GET /v1/salon-location/suppliers` returns the suppliers this location has ordered from. With `supplierIds`, it returns those suppliers, whether or not it has ordered from them.
 - Send up to 50 IDs in `supplierIds`, separated with commas. There is no separate endpoint for one supplier, so send one ID.
 - The salon can still order from a supplier it archived (`archived_by_client`). With `archived_by_supplier`, the salon cannot order from it any more.
 - A supplier that is `blocked` was blocked by Beauty Router.
@@ -79,9 +79,9 @@ Prices are not here. They come from offers, in `beauty-router-orders`.
 
 ### Work with suppliers
 
-1. List them with `GET /v1/company/suppliers`, or show one profile with `showSupplier(element, supplierId)`.
-2. Archive with `POST /v1/company/suppliers/{supplierId}/archive`, and restore with `POST /v1/company/suppliers/{supplierId}/restore`. Each call returns the supplier.
-3. Estimate delivery with `GET /v1/company/delivery-estimates?supplierIds=sup-1Ry6tUi3Op,sup-8Wq2eRt5Yu`.
+1. List them with `GET /v1/salon-location/suppliers`, or show one profile with `showSupplier(element, supplierId)`.
+2. Archive with `POST /v1/salon-location/suppliers/{supplierId}/archive`, and restore with `POST /v1/salon-location/suppliers/{supplierId}/restore`. Each call returns the supplier.
+3. Estimate delivery with `GET /v1/salon-location/delivery-estimates?supplierIds=sup-1Ry6tUi3Op,sup-8Wq2eRt5Yu`.
 
 ## Check against the guidelines
 
@@ -103,6 +103,6 @@ Read these pages for exact fields, statuses, and limits. Do not guess them.
 - `GET /v1/product-matches/{matchId}`: https://docs.beautyrouter.com/api/operations/getproductmatch.md
 - `PUT /v1/product-matches/{matchId}`: https://docs.beautyrouter.com/api/operations/replytoproductmatch.md
 - `product_match.updated`: https://docs.beautyrouter.com/api/webhooks/productmatchupdated.md
-- `GET /v1/company/suppliers`: https://docs.beautyrouter.com/api/operations/listcompanysuppliers.md
-- Archive and restore: https://docs.beautyrouter.com/api/operations/archivecompanysupplier.md, https://docs.beautyrouter.com/api/operations/restorecompanysupplier.md
-- `GET /v1/company/delivery-estimates`: https://docs.beautyrouter.com/api/operations/getdeliveryestimates.md
+- `GET /v1/salon-location/suppliers`: https://docs.beautyrouter.com/api/operations/listsalonlocationsuppliers.md
+- Archive and restore: https://docs.beautyrouter.com/api/operations/archivesalonlocationsupplier.md, https://docs.beautyrouter.com/api/operations/restoresalonlocationsupplier.md
+- `GET /v1/salon-location/delivery-estimates`: https://docs.beautyrouter.com/api/operations/getdeliveryestimates.md

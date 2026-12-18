@@ -1,37 +1,42 @@
 ---
 name: beauty-router-connect
-description: Connect salon software to the Beauty Router API. Use for app tokens, br secrets create, user tokens, POST /v1/login, logout, sandbox and production, salon software admin setup, allowed IPs, firewall hosts, token rotation, error handling, IDs, money, timestamps, paging, partial updates, and a review of a whole integration against the Beauty Router implementation guidelines.
+description: Connect salon software to the Beauty Router API. Use for app tokens, br secrets create, user tokens, POST /v1/login, logout, deleting a salon location or a user, sandbox and production, salon software admin setup, allowed IPs, firewall hosts, token rotation, error handling, IDs, money, timestamps, paging, partial updates, and a review of a whole integration against the Beauty Router implementation guidelines.
 ---
 
 # Beauty Router: connect
 
-This skill covers what every Beauty Router integration needs: tokens, login, environments, setup, errors, and the API conventions. Salon software is the software you connect. Each salon location is its own company in Beauty Router.
+This skill covers what every Beauty Router integration needs: tokens, login, environments, setup, errors, and the API conventions. Salon software is the software you connect. Each location of a salon is its own salon location in Beauty Router, and one person who works at several locations is one user.
 
-For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-router-companies`, `beauty-router-catalog`, and `beauty-router-webhooks`.
+For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-router-salon-locations`, `beauty-router-catalog`, and `beauty-router-webhooks`.
 
 ## Rules
 
 ### Tokens
 
-- The app token stays on your server. Never put it in browser or mobile code, and never let it leave your security perimeter. Anyone who has it can log in as any user of your salon software and place orders for any company in your client base that has already added a payment card.
+- The app token stays on your server. Never put it in browser or mobile code, and never let it leave your security perimeter. Anyone who has it can log in as any user of your salon software and place orders for any salon location in your client base that has already added a payment card.
 - Take the user and the salon location for `POST /v1/login` from your own session, never from what the browser sends, because the app token can log in any user.
 - The user token can go to your frontend. It acts for one user only and lasts 24 hours.
 - Both environments use one API base URL, `https://api.beautyrouter.com/v1`. The token decides the environment: a sandbox token works in the sandbox, and a live token in production.
 - Each token starts with its type and its environment: `br-apptoken-live-`, `br-apptoken-sandbox-`, `br-usertoken-live-`, or `br-usertoken-sandbox-`.
-- `POST /v1/login`, `GET /v1/catalog/files`, and `GET /v1/catalog/search` take the app token. Every other endpoint takes the user token, including `GET /v1/catalog/products/{productId}`.
+- `POST /v1/login`, the two `DELETE /v1/salon-locations/…` endpoints, `GET /v1/catalog/files`, and `GET /v1/catalog/search` take the app token. Every other endpoint takes the user token, including `GET /v1/catalog/products/{productId}`.
 - Send either token as `Authorization: Bearer <token>`.
 - The admin area shows each app token once, so store it on your server right away. `br secrets create` writes a new token only to a git-ignored env file or to a secret store's command, and never prints it.
 - There is no refresh token. When a request returns `401` with `user_token_expired` or `invalid_user_token`, call `POST /v1/login` again and repeat the request.
 
 ### Login
 
-- `POST /v1/login` registers new companies and users, and logs in existing ones. There is no separate registration step, no password, and no email confirmation.
+- `POST /v1/login` registers new salon locations and users, and logs in existing ones. There is no separate registration step, no password, and no email confirmation.
 - Beauty Router works in the United States for now. For a salon location in another country, make no Beauty Router call (no `BeautyRouter.init`, no user token, no login, no product matching, no catalog search) and show nothing of Beauty Router: no navigation item, cart, verification, orders, product or reorder action, mobile web view, or note about it. A link to a Beauty Router page opens your salon software's home page instead. Read the country from your own data on the server. See Salon locations outside the US in https://docs.beautyrouter.com/guidelines.md.
-- Send the salon location's ID as `externalSalonLocationId`. A salon with three locations is three companies, and each one is verified and orders on its own.
-- A user is the combination of the salon location and `externalUserId`. A person who works at two locations is two users.
-- Send only an email the user has verified. If emails must be unique inside a company, check that yourself.
-- Every login sends `canOrder` and `canManageCompany`, including when the token expires. A login without either fails with `validation_failed`. Each login sets both, so the latest value wins.
-- Keep `canManageCompany` `true` for at least one user of each company. Only those users get the company emails.
+- Every field of the login is required: `appUserId`, `firstName`, `lastName`, `email`, `appSalonLocationId`, `salonLocationName` (up to 40 characters), `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails`. Send them on every login, including when the token expires. A login without one fails with `validation_failed`.
+- Send the location's ID as `appSalonLocationId` and its name as `salonLocationName`. A salon with three locations is three salon locations, and each one is verified and orders on its own. The latest `salonLocationName` wins at once, with no review, and `PUT /v1/salon-location` does not take the name.
+- `appUserId` names one person. Send the same `appUserId` for that person at every location where they work: Beauty Router keeps one user, with one name and email, and a changed name or email updates every location. When one person cannot work at several of your locations, make `appUserId` unique across your locations, for example by joining your location ID and user ID. Two people never share an `appUserId`.
+- Before you build the login, ask the developer: can one person work at several of your salon locations, with one account in your salon software? The answer decides how `appUserId` is built. Do not guess it from the code alone.
+- The token stands for the user at that salon location. `user.id` is the user at this location, so the same person has another `user.id` at another location.
+- Send only an email the user has verified. Two users can have the same email. If emails must be unique in your salon software, check that yourself.
+- `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails` belong to the user at this location. Each login sets them, so the latest value wins.
+- Keep `canManageSalonLocation` `true` for at least one user of each salon location. Only those users get the salon location emails.
+- Send `canReceiveOrderEmails: true` for the users who handle orders. Order emails go to the location's users who have it and are not deleted.
+- When a person leaves a location, call `DELETE /v1/salon-locations/{salonLocationId}/users/{userId}`. When a location leaves your salon software, call `DELETE /v1/salon-locations/{salonLocationId}`. Both take the app token and the IDs from the login, answer `204` also when repeated, and keep orders and history. The next login makes the location or the user active again, so stop logging them in.
 - Beauty Router has no roles for the users of your salon software. Your salon software decides who gets which value.
 - A login fails with status `400` and `field` set to `email` when the address cannot receive mail: `email_invalid_format`, `email_domain_not_found`, or `email_mailbox_not_found`. Ask the user to check the email or to give another one.
 - A login can succeed with a `warnings` list: `email_mailbox_full` or `email_temporary_address`. If your salon software accepts such an address, it must handle users who do not receive the emails they expect. A warning comes only with the login that checked the email.
@@ -40,12 +45,12 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 ### Errors
 
 - Match on `code`, never on `message`. `message` can change.
-- `not_found` also covers an object of another company, so check that the user token belongs to the right company.
+- `not_found` also covers an object of another salon location, so check that the user token belongs to the right salon location.
 - `rate_limit_exceeded`: wait a moment and try again, with a longer wait after each failure.
 - `internal_error`: try again later. If it keeps happening, send the request ID from the salon software admin area to dev@beautyrouter.com.
 - `ip_not_allowed`: the token stays active. Add the address or its range in the admin area, or send the request from an allowed server.
 - `origin_not_allowed`: add the origin in the admin area of this environment. A browser may report this as a CORS error instead.
-- `company_blocked`: write to dev@beautyrouter.com.
+- `salon_location_blocked`: write to dev@beautyrouter.com.
 - `app_archived` (`403`): Beauty Router archived your salon software, so every app token and user token of the app fails, in both environments, until Beauty Router restores it. Write to dev@beautyrouter.com.
 - A warning comes in a `warnings` list on a successful response. Nothing failed, so the request does not need repeating.
 
@@ -53,11 +58,11 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 
 - Request and response bodies are JSON, so send `Content-Type: application/json`. The one exception is document uploads, where the body is the file itself.
 - Every Beauty Router ID is `{prefix}-{base62}`, such as `prod-4Fz9QbX2kL`. Treat IDs as opaque strings. Do not parse them or assume their length.
-- Your own IDs (`externalSalonLocationId`, `externalUserId`, `externalId`) are any string up to 128 characters.
+- Your own IDs (`appSalonLocationId`, `appUserId`, `externalId`) are any string up to 128 characters.
 - Timestamps are ISO 8601 in UTC, such as `2026-10-28T19:03:55Z`. A timestamp with a time zone fails with `validation_failed`. Dates without a time look like `2027-06-30`.
 - Amounts are decimal numbers in dollars, with a `currency` field next to them. The currency is always `"usd"`. An amount with more than two decimal places fails with `validation_failed`.
 - Never treat a `null` amount as `0`. An amount Beauty Router cannot work out is `null`, so do not show it as free.
-- The API does not use `PATCH`. An endpoint accepts a partial update only when its documentation says so, as `PUT /v1/company` does. Every other `PUT` endpoint takes the full value.
+- The API does not use `PATCH`. An endpoint accepts a partial update only when its documentation says so, as `PUT /v1/salon-location` does. Every other `PUT` endpoint takes the full value.
 - If your servers can reach only listed hosts, allow `api.beautyrouter.com` for the API and `files.beautyrouter.com` for catalog files, product images, and logos, over HTTPS on port 443.
 - Only some endpoints support paging, and each endpoint's documentation says whether it does. Those use `limit` (default 50, maximum 200) and `startingAfter` (the ID of the last item on the previous page). A paged list returns `data` and `hasMore`.
 
@@ -70,7 +75,7 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 3. Generate an app token in the admin area, or create it with `br secrets create --env sandbox --app-token dotenv:<a git-ignored env file>`. Add at least one origin, and set your app's name and all four URL templates: `orderUrl`, `productUrl`, `verificationUrl`, and `marketplaceUrl`.
 4. Login needs the required settings of its environment, as Get access in https://docs.beautyrouter.com/support.md lists. Until they are set, login fails with `app_setup_incomplete`, and `missing` lists what to set.
 5. Whether you need a webhook URL and secret is in Your webhook URL in https://docs.beautyrouter.com/webhooks.md. See `beauty-router-webhooks`.
-6. To test in the sandbox, use the sandbox shortcuts (set a company's verification status, add a test card, send a webhook event, list the sandbox emails) and the webhook relay `br listen`. Both are on the support page.
+6. To test in the sandbox, use the sandbox shortcuts (set a salon location's verification status, add a test card, send a webhook event, list the sandbox emails) and the webhook relay `br listen`. Both are on the support page.
 
 ### Log in a user
 
@@ -81,28 +86,37 @@ curl https://api.beautyrouter.com/v1/login \
   -H "Authorization: Bearer $BEAUTY_ROUTER_APP_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "externalSalonLocationId": "location-2048",
-    "externalUserId": "staff-7731",
+    "appUserId": "staff-7731",
     "firstName": "Clara",
     "lastName": "Whitfield",
     "email": "clara.whitfield@example.com",
+    "appSalonLocationId": "location-2048",
+    "salonLocationName": "Golden Hour Hair Studio",
     "canOrder": true,
-    "canManageCompany": true
+    "canManageSalonLocation": true,
+    "canReceiveOrderEmails": true
   }'
 ```
 
-The response has `userToken`, `expiresAt`, `company.id`, `company.verificationStatus`, and `user.id`. Use `company.verificationStatus` to decide what to show the user. Each login returns a new token, and the earlier ones keep working.
+The response has `userToken`, `expiresAt`, `salonLocation.id`, `salonLocation.verificationStatus`, and `user.id`. Use `salonLocation.verificationStatus` to decide what to show the user. Each login returns a new token, and the earlier ones keep working. Keep `salonLocation.id` and `user.id` if you will delete the location or the user later.
 
 ### Log out a user
 
 Call `POST /v1/logout` with the user token, from your frontend or your server, when the user logs out of your salon software. The response is `204` with no body. The user's other tokens keep working.
 
-### Remove a user or close a company
+### Delete a salon location or a user
 
-Both calls take the app token, from your server only, and the `companyId` query parameter, the `company.id` from the login.
+From your server, with the app token:
 
-- When a person loses access in your salon software, call `DELETE /v1/users/{userId}?companyId=…` with the `user.id` from the login. Every user token of the user stops working at once. A later login of the same user brings them back.
-- When a salon location leaves for good, call `POST /v1/company/close?companyId=…`. Every user token of the company stops working, and a later login fails with `company_closed`. A closed company cannot be opened again through the API, and orders already placed are not canceled.
+```bash
+curl -X DELETE https://api.beautyrouter.com/v1/salon-locations/loc-7Hk2pQx9Lm \
+  -H "Authorization: Bearer $BEAUTY_ROUTER_APP_TOKEN"
+
+curl -X DELETE https://api.beautyrouter.com/v1/salon-locations/loc-7Hk2pQx9Lm/users/user-3Vb8nWq1Rt \
+  -H "Authorization: Bearer $BEAUTY_ROUTER_APP_TOKEN"
+```
+
+Deleting a location ends every user token of the location, and its users stay as they are. Deleting a user at a location ends that user's tokens there, and the user's other locations keep working. Both answer `204` with no body, also when repeated, keep orders, carts, and history, and send no webhook. An ID of another salon software fails with `not_found`. Calls with the app token on a deleted location keep working.
 
 ### Limit where app tokens work
 
@@ -141,6 +155,6 @@ Read these pages for exact fields, codes, and steps. Do not guess them.
 - What each feature offers, embedded or by API: https://docs.beautyrouter.com/features.md
 - `POST /v1/login`: https://docs.beautyrouter.com/api/operations/login.md
 - `POST /v1/logout`: https://docs.beautyrouter.com/api/operations/logout.md
-- `DELETE /v1/users/{userId}`: https://docs.beautyrouter.com/api/operations/removeuser.md
-- `POST /v1/company/close`: https://docs.beautyrouter.com/api/operations/closecompany.md
+- `DELETE /v1/salon-locations/{salonLocationId}`: https://docs.beautyrouter.com/api/operations/deletesalonlocation.md
+- `DELETE /v1/salon-locations/{salonLocationId}/users/{userId}`: https://docs.beautyrouter.com/api/operations/deletesalonlocationuser.md
 - The full API: https://docs.beautyrouter.com/openapi.yaml

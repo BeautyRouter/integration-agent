@@ -9,6 +9,7 @@ Run `git log -30 --format=%s` and `git branch -a` yourself, and give `br-explore
 - the platforms (web, mobile web views, native mobile, desktop) and the stack of each;
 - how to install, run, and sign in locally: the commands, the ports, the services it needs, and the seed users or test accounts it finds;
 - how a signed-in user and their salon or location are read on the server, and the roles that exist;
+- whether one person can work at several salon locations with one account, and where the IDs of the user and the location are read;
 - where a salon location's country is stored, and whether the app has salons outside the United States;
 - the main navigation, the settings pages, the onboarding, and where low stock or reorders show;
 - the design system: the theme file, CSS variables, the component library, fonts, and the page layout;
@@ -38,6 +39,17 @@ Beauty Router works in the United States for now. The US check is Required, not 
 
 Save the answer in `.beauty-router/integration.json` as `decisions.usCheck`: the field the check reads, or `constant`.
 
+## One person at several locations
+
+The login's `appUserId` names one person, and Beauty Router keeps one user, with one name and email, for each `appUserId`. How the app builds it is not a decision with a default: ask the developer once, in both modes, and do not guess it from the code alone. Tell them what the scan suggests.
+
+Ask: can one person work at several of your salon locations, with one account in your app?
+
+- On yes, `appUserId` is that person's ID in the app, the same at every location.
+- On no, the app makes `appUserId` unique per location, for example by joining its location ID and user ID.
+
+Save the answer in `.beauty-router/integration.json` as `decisions.appUserId`: `shared` or `per_location`.
+
 ## Decisions
 
 Propose a default for each decision from the scan and from the guidelines at https://docs.beautyrouter.com/guidelines.md. A Required guideline is not a decision: build it.
@@ -45,8 +57,8 @@ Propose a default for each decision from the scan and from the guidelines at htt
 1. **Marketplace placement.** A top-level item in the main navigation is Required. Propose its label in the app's own words, and its position.
 2. **Cart and favorites.** Recommended: their own entries next to the marketplace, or the cart in the header.
 3. **Product details from the app's screens.** Whether a product, a supplier, or the cart opens in a drawer over the app's screen, as Recommended, or on its own page.
-4. **Verification.** Where it goes in the company or business settings, which is Required. Whether it becomes an onboarding step, and whether a banner shows the status, which are both Recommended.
-5. **Who can order, and who manages the company.** Which of the app's roles get `canOrder` and `canManageCompany`. At least one user of each location keeps `canManageCompany`.
+4. **Verification.** Where it goes in the salon location's business settings, which is Required. Whether it becomes an onboarding step, and whether a banner shows the status, which are both Recommended.
+5. **Who can order, who manages the salon location, and who gets order emails.** Which of the app's roles get `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails`. At least one user of each location keeps `canManageSalonLocation`, and at least one who handles orders keeps `canReceiveOrderEmails`.
 6. **Orders in the app's database.** Whether the app keeps its own copy of orders, for its reports, inventory, or notifications. Step 4 adds a webhook endpoint when the app keeps orders or matches products (decision 7).
 7. **Products.** When the app has products or inventory:
    - whether to match the products salons already typed in, which is Recommended;
@@ -60,5 +72,5 @@ Fast mode shows all of them on one screen, with the defaults, and asks the user 
 
 1. Read the app's colors, font, and corner radius from its theme.
 2. Save them as a sandbox design through the MCP server ([design.md](design.md)).
-3. Get a preview link with `create_preview_link`, and open it in the user's browser as [loop.md](loop.md#5-hand-over) says. It shows the real marketplace with a verified demo company and prices, in the app's colors, before any code changes.
+3. Get a preview link with `create_preview_link`, and open it in the user's browser as [loop.md](loop.md#5-hand-over) says. It shows the real marketplace with a verified demo salon location and prices, in the app's colors, before any code changes.
 4. Ask the user to look at it while you start step 1.

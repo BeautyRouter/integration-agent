@@ -24,7 +24,7 @@ Whether your salon software needs a webhook endpoint is in Your webhook URL in h
 - Respond with a `2xx` status within 10 seconds. Do slow work after you respond. Otherwise Beauty Router retries with backoff for up to 24 hours.
 - Delivery is at least once, so the same event can arrive more than once. Save the event `id` and skip an event you already handled.
 - Events can arrive out of order. Compare `updatedAt` on the order or the product match with the one you saved, and keep the newer one.
-- After 24 hours Beauty Router stops trying (`webhook_abandoned`). Fix the webhook URL, then read what you missed. For orders, use `GET /v1/orders`. It takes a user token, so log in once per company.
+- After 24 hours Beauty Router stops trying (`webhook_abandoned`). Fix the webhook URL, then read what you missed. For orders, use `GET /v1/orders`. It takes a user token, so log in once per salon location.
 
 ### URL and secrets
 
@@ -38,9 +38,9 @@ Whether your salon software needs a webhook endpoint is in Your webhook URL in h
 ### Emails to salon users
 
 - Beauty Router sends the emails for you, in your app's name. Your users have no Beauty Router login, so every link opens your salon software.
-- Emails go to the address from the user's latest login. Order emails go to the users of the company. Company emails go only to users with `canManageCompany`. The Back in stock email goes only to the user who asked.
+- Emails go to the address from the user's latest login. Order emails go to the location's users who have `canReceiveOrderEmails` and are not deleted. Salon location emails go only to users with `canManageSalonLocation`. The Back in stock email goes only to the user who asked.
 - The app name and the URL templates are required settings, as Get access in https://docs.beautyrouter.com/support.md lists. The app name cannot contain "Beauty Router".
-- Each URL template is an HTTPS URL on one of your registered origins. Beauty Router replaces the placeholders with Beauty Router IDs: `{orderId}` only in `orderUrl`, `{productId}` only in `productUrl`, and `{companyId}` in any template.
+- Each URL template is an HTTPS URL on one of your registered origins. Beauty Router replaces the placeholders with Beauty Router IDs: `{orderId}` only in `orderUrl`, `{productId}` only in `productUrl`, and `{salonLocationId}` in any template.
 - Replies go to Beauty Router's order support. When your users ask you about an order, a payment, a refund, or a delivery, send them there. Questions about your app stay with you.
 
 ## How to do it
@@ -96,11 +96,11 @@ app.post("/beauty-router/webhooks", express.raw({ type: "application/json" }), (
 Each event has `id`, `type`, `createdAt`, and `data`.
 
 - `product_match.updated`: a product match was created as `matched` or changed status. `data` is the product match.
-- `company.verification_updated`: the verification status changed, or a change after verification was approved or declined. `data` has `companyId`, `verificationStatus`, and `pendingChanges`.
+- `salon_location.verification_updated`: the verification status changed, or a change after verification was approved or declined. `data` has `salonLocationId`, `verificationStatus`, and `pendingChanges`.
 - `order.created`: an order was created, after its charge attempt. `status` is `placed` or `payment_failed`, or `pending_verification` when the charge waits for verification. A `placed` order from a brand or distributor that confirms each order itself is not charged yet. `data` is the order.
 - `order.updated`: the status, tracking, delivery address, or other order details changed, such as `payment_failed` to `placed`. `data` is the order.
 
-`companyId` is the `company.id` that `POST /v1/login` returned for that company. The order has the same `companyId`, and `userId`, the `user.id` of the user who placed it. A draft sends no webhook. `order.created` is sent when the draft is placed.
+`salonLocationId` is the `salonLocation.id` that `POST /v1/login` returned for that salon location. The order has the same `salonLocationId`, and `userId`, the `user.id` of the user who placed it. A draft sends no webhook. `order.created` is sent when the draft is placed.
 
 ### Rotate a secret
 
@@ -134,5 +134,5 @@ Read these pages for exact payloads and settings. Do not guess them.
 - `br secrets create`: https://docs.beautyrouter.com/authentication.md
 - `order.created`: https://docs.beautyrouter.com/api/webhooks/ordercreated.md
 - `order.updated`: https://docs.beautyrouter.com/api/webhooks/orderupdated.md
-- `company.verification_updated`: https://docs.beautyrouter.com/api/webhooks/companyverificationupdated.md
+- `salon_location.verification_updated`: https://docs.beautyrouter.com/api/webhooks/salonlocationverificationupdated.md
 - `product_match.updated`: https://docs.beautyrouter.com/api/webhooks/productmatchupdated.md

@@ -19,7 +19,7 @@ const docsArg = args.indexOf("--docs");
 const docs = resolve(docsArg >= 0 ? args[docsArg + 1] : join(root, "..", "docs"));
 
 // The skills in the docs repository are their only source. The integrate skill is this repository's own.
-const docsSkills = ["connect", "embed", "orders", "companies", "catalog", "webhooks"].map((s) => `beauty-router-${s}`);
+const docsSkills = ["connect", "embed", "orders", "salon-locations", "catalog", "webhooks"].map((s) => `beauty-router-${s}`);
 const generatedDirs = [...docsSkills.map((s) => join(plugin, "skills", s)), join(plugin, "codex-agents")];
 
 function readTree(dir: string, into: Files, target: string) {

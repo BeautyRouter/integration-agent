@@ -9,11 +9,12 @@ Read `beauty-router-connect` and the Library and Tokens parts of `beauty-router-
 Build:
 
 - The US check from step 0, in the app's own naming: one function, read on the server, true only when the signed-in user's salon location is in the United States. For a location elsewhere, the app makes no Beauty Router call and shows nothing of Beauty Router, as Salon locations outside the US in https://docs.beautyrouter.com/guidelines.md says: no `BeautyRouter.init`, no user token, no login, and no note. The login route refuses such a location, and the page never calls it.
-- A server route that logs in the signed-in user with `POST /v1/login`. It takes the user and the salon location from the app's own session, never from the request.
-- `canOrder` and `canManageCompany` from the roles decision, sent on every login.
+- A server route that logs in the signed-in user with `POST /v1/login`. It takes the user and the salon location from the app's own session, never from the request. It sends every field, in this order: `appUserId` built as `decisions.appUserId` says, `firstName`, `lastName`, `email`, `appSalonLocationId`, `salonLocationName`, `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails`.
+- `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails` from the roles decision, and the location's current name as `salonLocationName`, sent on every login.
 - The page's `getUserToken`, which calls that route.
 - `BeautyRouter.init` once when the app loads, and the user token fetched as soon as the app opens, as the Speed guidelines say.
-- Logout: `POST /v1/logout` when the user signs out, and no login for a user the app removed.
+- Logout: `POST /v1/logout` when the user signs out.
+- Removal: keep the `salonLocation.id` and `user.id` the login returns. When the app removes a person from a location, call `DELETE /v1/salon-locations/{salonLocationId}/users/{userId}`, and when a location leaves the app, `DELETE /v1/salon-locations/{salonLocationId}`, both with the app token from the server. Then make no login for that user at that location, or for that location, because the next login makes it active again.
 - The Content Security Policy entries, when the app sends one.
 
 The server reads the sandbox app token from `BEAUTY_ROUTER_APP_TOKEN`, which the user added in step 0, in the way the app reads its other secrets.
@@ -37,8 +38,8 @@ Build:
 Through the MCP server:
 
 - Set `marketplaceUrl` to the marketplace page with `update_url_templates`.
-- Set the test user's company to `prequalified` with `set_company_verification_status`, so prices show.
-- Add a test card to the company with `add_test_card`.
+- Set the test user's salon location to `prequalified` with `set_salon_location_verification_status`, passing its `appSalonLocationId`, so prices show.
+- Add a test card to that salon location with `add_test_card`, passing its `appSalonLocationId`.
 
 The user tries: open the marketplace from the navigation, search, open a product, add it to the cart, and open the cart.
 
@@ -46,19 +47,19 @@ Guidelines: Placement, Speed, Trust and brand.
 
 ## 3. Verification
 
-Read `beauty-router-companies`, and `showVerification` in `beauty-router-embed`.
+Read `beauty-router-salon-locations`, and `showVerification` in `beauty-router-embed`.
 
 Build:
 
-- `showVerification` in the company or business settings, and on the page that `verificationUrl` opens.
-- The status banner and the onboarding step from the decisions. The marketplace stays open for an unverified company.
-- The company details the app already has, sent with `PUT /v1/company`, so the user does not type them twice.
+- `showVerification` in the salon location's business settings, and on the page that `verificationUrl` opens.
+- The status banner and the onboarding step from the decisions. The marketplace stays open for an unverified salon location.
+- The business details the app already has, such as the legal name and the EIN, sent with `PUT /v1/salon-location`, so the user does not type them twice. The location's name is not one of its fields: the login sends it as `salonLocationName`.
 - `showServiceSelector` with the salon's own services, when the app has a service menu.
 
 Through the MCP server:
 
 - Set `verificationUrl` with `update_url_templates`.
-- Set the test company to `unverified`, `in_review`, `declined`, and back to `prequalified` with `set_company_verification_status`, and check the banner and the page in each status.
+- Set the test salon location to `unverified`, `in_review`, `declined`, and back to `prequalified` with `set_salon_location_verification_status`, and check the banner and the page in each status.
 
 The user tries: open verification from the settings, and see the banner.
 

@@ -22,7 +22,7 @@ It has two modes. **Fast** asks only what it cannot find in your code. **Guided*
 Your code stays on your machine, and with your coding agent's model provider. The agent never sends code, file contents, or file paths to Beauty Router. The Beauty Router MCP server receives only:
 
 - the settings the agent changes in your sandbox app, such as origins and URL templates;
-- the sandbox actions it runs, such as setting a test company's verification status;
+- the sandbox actions it runs, such as setting a test salon location's verification status;
 - the design it saves for your app's embedded screens, with your app's own font and image files that the design uses;
 - at the end, only after you sign in to the production environment and say yes to the values it shows: your production app's origins, URL templates, webhook URL, and email settings, and the same design published to production;
 - the report at the end, only after you read it and say yes.
