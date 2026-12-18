@@ -12,10 +12,9 @@ It has two modes. **Fast** asks only what it cannot find in your code. **Guided*
 
 ## What you need
 
-- A sandbox app for your salon software in Beauty Router, and your account in its sandbox admin area. You cannot register an app yourself: Beauty Router support registers it and invites your team. If your team has no app yet, write to info@beautyrouter.com.
-- A sandbox app token, which you generate in the sandbox admin area and add to your local env file yourself. When the agent builds the webhook route, it creates the sandbox webhook secret itself.
-- For production: the production app for your salon software, and your account in its production admin area. Beauty Router creates the production app after a technical call with your team.
-- Your coding agent connected to the Beauty Router MCP server, `https://mcp.beautyrouter.com/mcp`. The agent asks you to sign in to it with your sandbox account, and at the end with your production account, which asks for MFA.
+- An app for your salon software in Beauty Router, and your account in its salon software admin area, as the Owner or with the Integration role. You cannot register an app yourself: Beauty Router support registers it and invites your team. If your team has no app yet, write to info@beautyrouter.com.
+- A sandbox app token, which you generate in the admin area, in the sandbox, and add to your local env file yourself. When the agent builds the webhook route, it creates the sandbox webhook secret itself.
+- Your coding agent connected to the Beauty Router MCP server, `https://mcp.beautyrouter.com/mcp`. The agent asks you to sign in to it for the sandbox, and at the end again for production, with the same account.
 - Node.js 22 or later, for the webhook relay `@beautyrouter/cli`, which the agent runs while it tests orders.
 
 ## What it sends to Beauty Router

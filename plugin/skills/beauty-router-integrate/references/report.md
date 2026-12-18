@@ -4,7 +4,7 @@
 
 - the agent's version, the coding agent, and the mode;
 - each step: done or skipped, and why it was skipped;
-- each production step: done by you or left to the user, and why it was left; or that production waits for the technical call with Beauty Router;
+- each production step: done by you or left to the user, and why it was left;
 - the problems from the list you kept: where the docs, a skill, the MCP server, or this agent made you guess, retry, or ask, and what would have prevented it;
 - what would make the next run faster.
 

@@ -32,7 +32,7 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 - Send only an email the user has verified. If emails must be unique inside a company, check that yourself.
 - Every login sends `canOrder` and `canManageCompany`, including when the token expires. A login without either fails with `validation_failed`. Each login sets both, so the latest value wins.
 - Keep `canManageCompany` `true` for at least one user of each company. Only those users get the company emails.
-- Beauty Router has no roles. Your salon software decides who gets which value.
+- Beauty Router has no roles for the users of your salon software. Your salon software decides who gets which value.
 - A login fails with status `400` and `field` set to `email` when the address cannot receive mail: `email_invalid_format`, `email_domain_not_found`, or `email_mailbox_not_found`. Ask the user to check the email or to give another one.
 - A login can succeed with a `warnings` list: `email_mailbox_full` or `email_temporary_address`. If your salon software accepts such an address, it must handle users who do not receive the emails they expect. A warning comes only with the login that checked the email.
 - In the sandbox, addresses at `example.com` skip the email check.
@@ -46,6 +46,7 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 - `ip_not_allowed`: the token stays active. Add the address or its range in the admin area, or send the request from an allowed server.
 - `origin_not_allowed`: add the origin in the admin area of this environment. A browser may report this as a CORS error instead.
 - `company_blocked`: write to dev@beautyrouter.com.
+- `app_archived` (`403`): Beauty Router archived your salon software, so every app token and user token of the app fails, in both environments, until Beauty Router restores it. Write to dev@beautyrouter.com.
 - A warning comes in a `warnings` list on a successful response. Nothing failed, so the request does not need repeating.
 
 ### Conventions
@@ -64,8 +65,8 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 
 ### Set up
 
-1. There is no self-serve app registration, and a team gets no access before a call with the Beauty Router team, which checks every team first. A team with no app books a call at https://beautyrouter.com/contacts/#schedule or writes to info@beautyrouter.com. After the call, Beauty Router support registers the sandbox app and invites the team to the sandbox admin area.
-2. Build and test against the sandbox. Each environment has its own admin area, with its own app tokens, origins, and settings.
+1. There is no self-serve app registration, and a team gets no access before a call with the Beauty Router team, which checks every team first. A team with no app books a call at https://beautyrouter.com/contacts/#schedule or writes to info@beautyrouter.com. After the call, Beauty Router support registers the app and invites the team's first person to the salon software admin area, at `apps.beautyrouter.com`. That person becomes the Owner and invites the rest of the team.
+2. Build and test against the sandbox. One account in the admin area works in both environments, with an environment switch, and each environment has its own app tokens, origins, and settings. Only the Owner and users with the Integration role set up the integration and sign in to the MCP server and `br secrets create`.
 3. Generate an app token in the admin area, or create it with `br secrets create --env sandbox --app-token dotenv:<a git-ignored env file>`. Add at least one origin, and set your app's name and all four URL templates: `orderUrl`, `productUrl`, `verificationUrl`, and `marketplaceUrl`.
 4. Login needs the required settings of its environment, as Get access in https://docs.beautyrouter.com/support.md lists. Until they are set, login fails with `app_setup_incomplete`, and `missing` lists what to set.
 5. Whether you need a webhook URL and secret is in Your webhook URL in https://docs.beautyrouter.com/webhooks.md. See `beauty-router-webhooks`.
@@ -96,6 +97,13 @@ The response has `userToken`, `expiresAt`, `company.id`, `company.verificationSt
 
 Call `POST /v1/logout` with the user token, from your frontend or your server, when the user logs out of your salon software. The response is `204` with no body. The user's other tokens keep working.
 
+### Remove a user or close a company
+
+Both calls take the app token, from your server only, and the `companyId` query parameter, the `company.id` from the login.
+
+- When a person loses access in your salon software, call `DELETE /v1/users/{userId}?companyId=…` with the `user.id` from the login. Every user token of the user stops working at once. A later login of the same user brings them back.
+- When a salon location leaves for good, call `POST /v1/company/close?companyId=…`. Every user token of the company stops working, and a later login fails with `company_closed`. A closed company cannot be opened again through the API, and orders already placed are not canceled.
+
 ### Limit where app tokens work
 
 Add IP addresses or ranges in the admin area. The list is empty by default, which allows every address, and each environment has its own list. Your servers need fixed outgoing addresses for this.
@@ -110,7 +118,7 @@ User tokens stay valid when the app token that created them expires. If a token 
 
 ### Go live
 
-Beauty Router creates your production app later and invites your team to the production admin area. Set up your salon software in the production admin area, and switch the app token and the webhook secret to production. The API base URL stays the same. Repeat the sandbox setup there, because a change in the sandbox does not reach production.
+Switch the admin area to production, set up your salon software there, and switch the app token and the webhook secret to production. The API base URL stays the same. Repeat the sandbox setup there, because a change in the sandbox does not reach production.
 
 ### Find integration errors
 
@@ -133,4 +141,6 @@ Read these pages for exact fields, codes, and steps. Do not guess them.
 - What each feature offers, embedded or by API: https://docs.beautyrouter.com/features.md
 - `POST /v1/login`: https://docs.beautyrouter.com/api/operations/login.md
 - `POST /v1/logout`: https://docs.beautyrouter.com/api/operations/logout.md
+- `DELETE /v1/users/{userId}`: https://docs.beautyrouter.com/api/operations/removeuser.md
+- `POST /v1/company/close`: https://docs.beautyrouter.com/api/operations/closecompany.md
 - The full API: https://docs.beautyrouter.com/openapi.yaml

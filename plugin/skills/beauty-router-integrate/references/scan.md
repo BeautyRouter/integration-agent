@@ -23,7 +23,7 @@ Use a seed user or a documented test account when the scan found one. When it fo
 
 ## Sandbox app token
 
-In the same message as the decisions, ask the user to generate the app's sandbox app token in the sandbox admin area. A team cannot register an app in Beauty Router itself: Beauty Router support registers it and invites the team, so a user whose team has no app yet writes to info@beautyrouter.com. The rest of step 0 goes on while they wait.
+In the same message as the decisions, ask the user to generate the app's sandbox app token in the salon software admin area, in the sandbox. A team cannot register an app in Beauty Router itself: Beauty Router support registers it and invites the team, so a user whose team has no app yet writes to info@beautyrouter.com. The rest of step 0 goes on while they wait.
 
 Name the local env file from the scan, and check that git ignores it and does not track it, as the rules say. Then ask them to add `BEAUTY_ROUTER_APP_TOKEN=<the token>` to that file themselves, which keeps the token out of this conversation. When they paste a sandbox token here anyway, append it to the file with the shell, and never repeat it.
 

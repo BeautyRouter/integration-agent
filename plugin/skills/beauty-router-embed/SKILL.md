@@ -62,7 +62,7 @@ Logging in a user is in `beauty-router-connect`. Building your own New order pag
 - A payment that waits for 3-D Secure is finished in `showOrder`. Paying again and choosing another card on a failed order also happen there.
 - A `placed` order can no longer change its delivery address. The actions in `showOrder` depend on the order's status.
 - Prices and checkout open once the company is `prequalified` or `verified`. The other statuses see the marketplace without wholesale prices, and the cart's checkout button is disabled.
-- Beauty Router has no roles, so show Beauty Router's screens only to the users who may see them.
+- Beauty Router has no roles for the users of your salon software, so show Beauty Router's screens only to the users who may see them.
 - With `canOrder: false`, the user can view the marketplace and fill a cart, but sees no order button. `showOrder` does not let them change or cancel an order, and `showVerification` and `showPaymentCards` do not let them change the payment card.
 - With `canManageCompany: false`, the user sees the company details and documents in `showVerification`, but cannot change them or submit the company for review. The payment card still follows `canOrder`.
 - The interface asks each company to accept Beauty Router's terms (https://beautyrouter.com/terms/) on first use.
