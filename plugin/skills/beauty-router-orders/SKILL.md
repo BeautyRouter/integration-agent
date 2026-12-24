@@ -64,7 +64,7 @@ If your users check out in the embedded interface, you need only the order statu
 1. Call `POST /v1/products/offers` for the visible rows and the selected rows. Split a longer list into chunks of 500. The first offer of each product has `recommended: true`.
 2. Call `POST /v1/orders/quote` on page load, when the address or a supplier changes, and before placing the orders. When the user edits a quantity, estimate the line totals from the offers and keep the last tax.
 3. Check `problems` on each group, `unresolvedLines`, and `salonLocationProblems`. Show the `message`, or use the `code` to build your own.
-4. Call `GET /v1/salon-location/payment-cards`. When the salon location has no usable card, open `showPaymentCards(element)` so the user can add one.
+4. Call `GET /v1/salon-location/payment-cards`. When the salon location has no usable card, open `showPaymentCards(element)` so the user can add one. In the sandbox, a card cannot be added yet, so only drafts can be saved there.
 5. Call `POST /v1/orders/batch` with one entry per group: its `supplierId`, `lines`, and `expectedTotal`.
 
    ```bash

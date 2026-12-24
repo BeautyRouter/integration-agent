@@ -1,6 +1,6 @@
 ---
 name: beauty-router-connect
-description: Connect salon software to the Beauty Router API. Use for app tokens, br secrets create, user tokens, POST /v1/login, logout, deleting a salon location or a user, sandbox and production, salon software admin setup, allowed IPs, firewall hosts, token rotation, error handling, IDs, money, timestamps, paging, partial updates, and a review of a whole integration against the Beauty Router implementation guidelines.
+description: Connect salon software to the Beauty Router API. Use for app tokens, br secrets create, user tokens, POST /v1/login, GET /v1/user, logout, deleting a salon location or a user, sandbox and production, salon software admin setup, allowed IPs, firewall hosts, token rotation, error handling, IDs, money, timestamps, paging, partial updates, and a review of a whole integration against the Beauty Router implementation guidelines.
 ---
 
 # Beauty Router: connect
@@ -75,7 +75,8 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 3. Generate an app token in the admin area, or create it with `br secrets create --env sandbox --app-token dotenv:<a git-ignored env file>`. Add at least one origin, and set your app's name and all four URL templates: `orderUrl`, `productUrl`, `verificationUrl`, and `marketplaceUrl`.
 4. Login needs the required settings of its environment, as Get access in https://docs.beautyrouter.com/support.md lists. Until they are set, login fails with `app_setup_incomplete`, and `missing` lists what to set.
 5. Whether you need a webhook URL and secret is in Your webhook URL in https://docs.beautyrouter.com/webhooks.md. See `beauty-router-webhooks`.
-6. To test in the sandbox, use the sandbox shortcuts (set a salon location's verification status, add a test card, send a webhook event, list the sandbox emails) and the webhook relay `br listen`. Both are on the support page.
+6. To test in the sandbox, use the sandbox shortcuts (set a salon location's verification status, send a webhook event, list the sandbox emails) and the webhook relay `br listen`. Both are on the support page.
+7. A payment card cannot be added in the sandbox yet, so no order can be placed or paid there: a quote reports `payment_card_required`. Test order pages and the webhook route with a draft. Sales tax in the sandbox is always `0`, and its catalog is a copy of production's that Beauty Router refreshes from time to time. See What differs in the sandbox in https://docs.beautyrouter.com/support.md.
 
 ### Log in a user
 
@@ -99,6 +100,10 @@ curl https://api.beautyrouter.com/v1/login \
 ```
 
 The response has `userToken`, `expiresAt`, `salonLocation.id`, `salonLocation.verificationStatus`, and `user.id`. Use `salonLocation.verificationStatus` to decide what to show the user. Each login returns a new token, and the earlier ones keep working. Keep `salonLocation.id` and `user.id` if you will delete the location or the user later.
+
+### Get the logged-in user
+
+Call `GET /v1/user` with the user token, from your frontend or your server. The response has `id`, `canOrder`, and `canManageSalonLocation`. `id` is the same as `user.id` in the login response, and both rights come from the user's latest login at this salon location. Use them only to decide what to show: Beauty Router itself refuses an action the user may not do.
 
 ### Log out a user
 
@@ -154,6 +159,7 @@ Read these pages for exact fields, codes, and steps. Do not guess them.
 - The steps of an integration: https://docs.beautyrouter.com/how-it-works.md
 - What each feature offers, embedded or by API: https://docs.beautyrouter.com/features.md
 - `POST /v1/login`: https://docs.beautyrouter.com/api/operations/login.md
+- `GET /v1/user`: https://docs.beautyrouter.com/api/operations/getuser.md
 - `POST /v1/logout`: https://docs.beautyrouter.com/api/operations/logout.md
 - `DELETE /v1/salon-locations/{salonLocationId}`: https://docs.beautyrouter.com/api/operations/deletesalonlocation.md
 - `DELETE /v1/salon-locations/{salonLocationId}/users/{userId}`: https://docs.beautyrouter.com/api/operations/deletesalonlocationuser.md

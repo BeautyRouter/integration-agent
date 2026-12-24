@@ -51,7 +51,7 @@ Logging in is in `beauty-router-connect`. The `showVerification` page is in `bea
 
 - A salon location needs a payment card before its first order.
 - The card is entered only in Beauty Router's interface, with `showVerification(element)` or `showPaymentCards(element)`. The API never takes card details.
-- Only cards issued in the US are accepted.
+- Only cards issued in the US are accepted. In the sandbox, a card cannot be added yet.
 - `GET /v1/salon-location/payment-cards` is read only. Any logged-in user of the salon location can read it, and it has no paging. `usable` is `false` when the card expired or was disabled.
 
 ### Services
