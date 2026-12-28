@@ -28,8 +28,9 @@ Logging in is in `beauty-router-connect`. The `showVerification` page is in `bea
 - `businessType` is `null` until the salon location picks a type. The data a salon location needs depends on it, so set it first.
 - Fields the salon location has not filled in yet are `null`.
 - `ein` has 9 digits. `legalName` and `ein` are not used for `professional`.
+- `instagram` and `website` are `https://` links with no query string and no fragment, up to 480 characters. Review needs one of the two. A saved link can be replaced, not cleared: `null` changes nothing, and an empty string fails with `validation_failed`.
 - For an `unverified` or `declined` salon location, a change saves and shows directly in `GET /v1/salon-location`.
-- For an `in_review`, `prequalified`, or `verified` salon location, a change to `legalName`, `ein`, or `businessType` goes to `pendingChanges` until the review. The status stays the same, and `GET /v1/salon-location` returns the current values, plus the new values in `pendingChanges`.
+- For an `in_review`, `prequalified`, or `verified` salon location, a change to `legalName`, `ein`, `businessType`, `instagram`, or `website` goes to `pendingChanges` until the review. The status stays the same, and `GET /v1/salon-location` returns the current values, plus the new values in `pendingChanges`.
 - A salon location can change its delivery address at any time, in any status. It needs a license in that state only to order.
 - The address still saves when the salon location has no license in that state, and the response has `warnings` with `address_state_without_license`. An order to that address fails until the salon location has the license. A warning comes only with the call that saved that address.
 - A `prequalified` salon location's license counts as soon as it is uploaded. A `verified` salon location's license must be reviewed before an order can go to that state, and uploading the license creates the review task.
@@ -58,8 +59,8 @@ Logging in is in `beauty-router-connect`. The `showVerification` page is in `bea
 
 - A salon location can select the services it offers, to personalize the marketplace. It is optional and has no effect on verification.
 - The marketplace personalizes by the user's own selection if they have one, and otherwise by the salon location's. With neither, it shows all products.
-- Any logged-in user of the salon location can change the salon location's selection and their own, including a user with `canManageSalonLocation: false`.
-- `PUT /v1/salon-location/services` replaces the salon location's selection. A user who has their own selection keeps it when the salon location's selection changes.
+- Any logged-in user of the salon location can read both selections and change their own. Only a user with `canManageSalonLocation: true` can change the salon location's selection.
+- `PUT /v1/salon-location/services` replaces the salon location's selection. With `canManageSalonLocation: false`, it fails with `user_cannot_manage_salon_location`, and `showServiceSelector` shows that selection without **Save changes**. A user who has their own selection keeps it when the salon location's selection changes.
 - `PUT /v1/user/services` sets the user's own selection. An empty list means the user has their own empty selection, so the marketplace shows them all products.
 - `DELETE /v1/user/services` removes the user's selection, so they follow the salon location again.
 
@@ -72,7 +73,7 @@ This is the easiest path. Call `showVerification(element)` from the JavaScript l
 ### Build your own screens
 
 1. Read the salon location with `GET /v1/salon-location`.
-2. Save the details with `PUT /v1/salon-location`, with `businessType` first. Each step is saved in Beauty Router, so intermediate steps are kept. A `salon` or `store` needs `legalName`, `ein`, `deliveryAddress`, and at least one business or professional license. A `professional` needs `deliveryAddress` and at least one professional license.
+2. Save the details with `PUT /v1/salon-location`, with `businessType` first. Each step is saved in Beauty Router, so intermediate steps are kept. A `salon` or `store` needs `legalName`, `ein`, `instagram` or `website`, `deliveryAddress`, and at least one business or professional license. A `professional` needs `instagram` or `website`, `deliveryAddress`, and at least one professional license.
 3. Upload each license. `type` is `business` or `professional`.
 
    ```bash
@@ -85,7 +86,7 @@ This is the easiest path. Call `showVerification(element)` from the JavaScript l
 4. Upload exemption certificates, if any, with `POST /v1/salon-location/exemption-certificates?fileName=resale-certificate.pdf`.
 5. Open `showVerification(element)` or `showPaymentCards(element)` for the payment card.
 6. Submit with `POST /v1/salon-location/verification`. The response is the salon location, with `verificationStatus` set to `in_review`.
-7. When data is missing, the request fails with `verification_data_missing`, and `missing` lists what to add. Send each item, then submit again.
+7. When data is missing, the request fails with `verification_data_missing`, and `missing` lists what to add: `businessType`, `legalName`, `ein`, `instagramOrWebsite`, `deliveryAddress`, or `licenses`. Send each item, then submit again.
 8. Beauty Router runs the initial check once it has processed the documents. When the check passes, the status becomes `prequalified`, and a `salon_location.verification_updated` webhook follows.
 
 ### Collect services
