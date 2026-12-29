@@ -104,7 +104,7 @@ Logging in a user is in `beauty-router-connect`. Building your own New order pag
 
 - `showMarketplace(element)`: the main page of the marketplace.
 - `showCart(element)`: the cart, grouped by brand or distributor. It opens the checkout in the same element.
-- `showCheckout(element, { lines })`: a checkout for a list of lines, apart from the cart. Use it when your salon software builds the list on its own screen. Each line has `productId`, `quantity`, and an optional `supplierId`. Without a `supplierId`, Beauty Router picks the best offer.
+- `showCheckout(element, { lines })`: a checkout for a list of lines, apart from the cart. Use it when your salon software builds the list on its own screen. Each line has `productId`, `quantity`, and an optional `supplierId`. Without a `supplierId`, Beauty Router picks the best offer. Send 1 to 200 lines, each with a whole `quantity` from 1 to 1,000,000: it throws on a wrong list and shows no page. A user who cannot order sees the reason in place of the checkout.
 - `showFavorites(element)`: the user's favorite products.
 - `showOrders(element)`: order history, with all the salon location's orders and drafts.
 - `showOrder(element, orderId)`: one order, with its actions.
