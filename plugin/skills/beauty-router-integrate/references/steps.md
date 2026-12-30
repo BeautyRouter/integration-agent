@@ -9,8 +9,10 @@ Read `beauty-router-connect` and the Library and Tokens parts of `beauty-router-
 Build:
 
 - The US check from step 0, in the app's own naming: one function, read on the server, true only when the signed-in user's salon location is in the United States. For a location elsewhere, the app makes no Beauty Router call and shows nothing of Beauty Router, as Salon locations outside the US in https://docs.beautyrouter.com/guidelines.md says: no `BeautyRouter.init`, no user token, no login, and no note. The login route refuses such a location, and the page never calls it.
-- A server route that logs in the signed-in user with `POST /v1/login`. It takes the user and the salon location from the app's own session, never from the request. It sends every field, in this order: `appUserId` built as `decisions.appUserId` says, `firstName`, `lastName`, `email`, `appSalonLocationId`, `salonLocationName`, `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails`.
+- A server route that logs in the signed-in user with `POST /v1/login`. It takes the user and the salon location from the app's own session, never from the request. It sends these fields, in this order: `appUserId` built as `decisions.appUserId` says, `firstName`, `lastName`, `email`, `appSalonLocationId`, `appSalonChainId` as `decisions.appSalonChainId` says (an empty string for a location without a chain, never `null`; left out only when the decision is `none`), `salonLocationName`, `country`, `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails`.
+- `country` as an uppercase two-letter code, such as `US`, sent on every login: from the field `decisions.usCheck` names, or `US` when it is `constant`. When the app stores country names or another form, map them to the code.
 - `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails` from the roles decision, and the location's current name as `salonLocationName`, sent on every login.
+- The Marketplace check, in one place, always, also when the salon software has no gradual rollout: when the login returns `marketplaceHidden: true`, the app hides every Beauty Router entry for that salon, as Salons that do not have the marketplace yet in https://docs.beautyrouter.com/guidelines.md says. Keep the answer together with the user token, and read it again at the next login. A missing field means the marketplace is shown.
 - The page's `getUserToken`, which calls that route.
 - `BeautyRouter.init` once when the app loads, and the user token fetched as soon as the app opens, as the Speed guidelines say.
 - Logout: `POST /v1/logout` when the user signs out.
@@ -22,6 +24,8 @@ The server reads the sandbox app token from `BEAUTY_ROUTER_APP_TOKEN`, which the
 Through the MCP server: add the app's local origin, such as `http://localhost:3000`, with `update_origins`.
 
 Check that a login with the test user returns a user token, and that a request that names another user is refused. Then set the test salon location to another country in the local database, or flip the constant: the page makes no Beauty Router request, the login route refuses, and no Beauty Router entry shows. Set it back.
+
+The sandbox returns `marketplaceHidden` only for a location outside the United States, so send `CA` as `country` in the login route's own code, after the US check: the login still returns a user token, and no Beauty Router entry shows. Put the real value back.
 
 Guidelines: Users and access, Speed.
 

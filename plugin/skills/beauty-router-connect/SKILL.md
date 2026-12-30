@@ -27,8 +27,12 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 
 - `POST /v1/login` registers new salon locations and users, and logs in existing ones. There is no separate registration step, no password, and no email confirmation.
 - Beauty Router works in the United States for now. For a salon location in another country, make no Beauty Router call (no `BeautyRouter.init`, no user token, no login, no product matching, no catalog search) and show nothing of Beauty Router: no navigation item, cart, verification, orders, product or reorder action, mobile web view, or note about it. A link to a Beauty Router page opens your salon software's home page instead. Read the country from your own data on the server. See Salon locations outside the US in https://docs.beautyrouter.com/guidelines.md.
-- Every field of the login is required: `appUserId`, `firstName`, `lastName`, `email`, `appSalonLocationId`, `salonLocationName` (up to 40 characters), `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails`. Send them on every login, including when the token expires. A login without one fails with `validation_failed`.
+- Every field of the login but `appSalonChainId` is required: `appUserId`, `firstName`, `lastName`, `email`, `appSalonLocationId`, `salonLocationName` (up to 40 characters), `country` (an uppercase two-letter code, such as `US`), `canOrder`, `canManageSalonLocation`, and `canReceiveOrderEmails`. Send them on every login, including when the token expires. A login without one, or with a `country` that is not such a code, fails with `validation_failed`.
 - Send the location's ID as `appSalonLocationId` and its name as `salonLocationName`. A salon with three locations is three salon locations, and each one is verified and orders on its own. The latest `salonLocationName` wins at once, with no review, and `PUT /v1/salon-location` does not take the name.
+- When your salon software has salon chains, send your ID for the chain as `appSalonChainId` (up to 128 characters) with every login of its locations, also when there is no gradual rollout, because other features can use it later. For a location without a chain, send an empty string, so a location that left its chain leaves it in Beauty Router too. A login without the field, or with `null`, keeps the chain the location has, so leave it out only when your salon software has no chains at all. The latest value you send wins. Letter case matters. Verification, payment cards, and orders stay separate for each location.
+- Always check `marketplaceHidden` in the login response, also when your salon software has no gradual rollout. When it is `true`, the login still succeeds and the user token works, and your salon software hides every marketplace entry for that salon: no navigation item, cart, favorites, verification, orders, product or reorder action, mobile web view, or note about it. A link to a Beauty Router page opens your salon software's home page instead. A missing field means the marketplace is shown. It is `true` for every salon location outside the United States, with or without a gradual rollout, and for a salon the gradual rollout has not reached. Keep the answer together with the user token, and read it again at the next login. See Salons that do not have the marketplace yet in https://docs.beautyrouter.com/guidelines.md.
+- With a gradual rollout, a salon software shows the marketplace to a part of its salon chains first, by a percent and a list of IDs in the production admin area. Beauty Router turns it on on request. Only the login checks it, so a change reaches a salon at its next login, up to 24 hours later. A chain that has the marketplace keeps it.
+- The sandbox has no gradual rollout, so it returns `marketplaceHidden` only for a salon location outside the United States. To test the hidden state, log in a sandbox location with another `country`, such as `CA`, and set it back before you finish.
 - `appUserId` names one person. Send the same `appUserId` for that person at every location where they work: Beauty Router keeps one user, with one name and email, and a changed name or email updates every location. When one person cannot work at several of your locations, make `appUserId` unique across your locations, for example by joining your location ID and user ID. Two people never share an `appUserId`.
 - Before you build the login, ask the developer: can one person work at several of your salon locations, with one account in your salon software? The answer decides how `appUserId` is built. Do not guess it from the code alone.
 - The token stands for the user at that salon location. `user.id` is the user at this location, so the same person has another `user.id` at another location.
@@ -58,7 +62,7 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 
 - Request and response bodies are JSON, so send `Content-Type: application/json`. The one exception is document uploads, where the body is the file itself.
 - Every Beauty Router ID is `{prefix}-{base62}`, such as `prod-4Fz9QbX2kL`. Treat IDs as opaque strings. Do not parse them or assume their length.
-- Your own IDs (`appSalonLocationId`, `appUserId`, `externalId`) are any string up to 128 characters.
+- Your own IDs (`appSalonLocationId`, `appSalonChainId`, `appUserId`, `externalId`) are any string up to 128 characters.
 - Timestamps are ISO 8601 in UTC, such as `2026-10-28T19:03:55Z`. A timestamp with a time zone fails with `validation_failed`. Dates without a time look like `2027-06-30`.
 - Amounts are decimal numbers in dollars, with a `currency` field next to them. The currency is always `"usd"`. An amount with more than two decimal places fails with `validation_failed`.
 - Never treat a `null` amount as `0`. An amount Beauty Router cannot work out is `null`, so do not show it as free.
@@ -92,14 +96,16 @@ curl https://api.beautyrouter.com/v1/login \
     "lastName": "Whitfield",
     "email": "clara.whitfield@example.com",
     "appSalonLocationId": "location-2048",
+    "appSalonChainId": "chain-310",
     "salonLocationName": "Golden Hour Hair Studio",
+    "country": "US",
     "canOrder": true,
     "canManageSalonLocation": true,
     "canReceiveOrderEmails": true
   }'
 ```
 
-The response has `userToken`, `expiresAt`, `salonLocation.id`, `salonLocation.verificationStatus`, and `user.id`. Use `salonLocation.verificationStatus` to decide what to show the user. Each login returns a new token, and the earlier ones keep working. Keep `salonLocation.id` and `user.id` if you will delete the location or the user later.
+The response has `userToken`, `expiresAt`, `salonLocation.id`, `salonLocation.verificationStatus`, and `user.id`. Use `salonLocation.verificationStatus` to decide what to show the user. When it also has `marketplaceHidden: true`, hide the marketplace for this salon. Each login returns a new token, and the earlier ones keep working. Keep `salonLocation.id` and `user.id` if you will delete the location or the user later.
 
 ### Get the logged-in user
 

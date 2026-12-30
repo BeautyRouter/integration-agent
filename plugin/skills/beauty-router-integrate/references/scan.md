@@ -10,6 +10,7 @@ Run `git log -30 --format=%s` and `git branch -a` yourself, and give `br-explore
 - how to install, run, and sign in locally: the commands, the ports, the services it needs, and the seed users or test accounts it finds;
 - how a signed-in user and their salon or location are read on the server, and the roles that exist;
 - whether one person can work at several salon locations with one account, and where the IDs of the user and the location are read;
+- whether the app groups salon locations into chains, companies, or groups, and where that ID is stored;
 - where a salon location's country is stored, and whether the app has salons outside the United States;
 - the main navigation, the settings pages, the onboarding, and where low stock or reorders show;
 - the design system: the theme file, CSS variables, the component library, fonts, and the page layout;
@@ -49,6 +50,15 @@ Ask: can one person work at several of your salon locations, with one account in
 - On no, the app makes `appUserId` unique per location, for example by joining its location ID and user ID.
 
 Save the answer in `.beauty-router/integration.json` as `decisions.appUserId`: `shared` or `per_location`.
+
+## Salon chains
+
+A salon chain is a company or group in the app that has several salon locations. An app that has chains sends the chain's ID as `appSalonChainId` with every login, also when it has no gradual rollout. It needs one answer from the scan:
+
+- When the app stores a chain, company, or group for its salon locations, the login sends that record's ID, and an empty string for a location without one.
+- When the scan finds none, the login leaves the field out. When the scan is unclear, ask the user once whether the app groups salon locations into chains.
+
+Save the answer in `.beauty-router/integration.json` as `decisions.appSalonChainId`: the field the login sends, or `none`.
 
 ## Decisions
 
