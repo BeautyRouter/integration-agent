@@ -18,7 +18,7 @@ Logging in is in `beauty-router-connect`. The `showVerification` page is in `bea
 - A `prequalified` salon location can order, and its orders wait until the detailed verification ends. No charge happens until then. When a salon location is declined, its orders close.
 - A repeated submit, or a submit on a `verified` salon location, changes nothing.
 - Beauty Router does not support beauty supply stores yet, so verification for a `store` always fails.
-- Show "Powered by Beauty Router" with the logo at https://docs.beautyrouter.com/beauty-router-mark.svg, and a link to https://beautyrouter.com/terms/, on your own verification screens.
+- Show a link to https://beautyrouter.com/terms/ on your own verification screens. They do not need the "Powered by Beauty Router" mark.
 - `phone` is required on the salon location's delivery address.
 
 ### Salon location details

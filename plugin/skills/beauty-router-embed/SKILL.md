@@ -65,13 +65,14 @@ Logging in a user is in `beauty-router-connect`. Building your own New order pag
 - Beauty Router has no roles for the users of your salon software, so show Beauty Router's screens only to the users who may see them.
 - With `canOrder: false`, the user can view the marketplace and fill a cart, but sees no order button. `showOrder` does not let them change or cancel an order, and `showVerification` and `showPaymentCards` do not let them change the payment card.
 - With `canManageSalonLocation: false`, the user sees the salon location details and documents in `showVerification`, but cannot change them or submit the salon location for review. The payment card still follows `canOrder`.
-- The interface asks each salon location to accept Beauty Router's terms (https://beautyrouter.com/terms/) on first use.
+- The form in `showVerification` has a checkbox to agree to Beauty Router's terms (https://beautyrouter.com/terms/). The user turns it on before each submit, also when they submit again after a decline. No other screen asks for it.
 
 ### Beauty Router mark
 
-- The screens where a user buys, pays, or sends salon location documents show a small "Powered by Beauty Router" mark, because Beauty Router charges the card and processes the order.
-- The mark appears on `showMarketplace`, `showCart`, `showCheckout`, `showOrder`, `showVerification`, and `showPaymentCards`. It also appears on `showProductDetails` with `marketplaceFeatures: true`.
-- Show "Powered by Beauty Router" on your own New order and verification screens too, with the logo at https://docs.beautyrouter.com/beauty-router-mark.svg in front of the text, about 16 pixels high, and no link. Link to https://beautyrouter.com/terms/ on those screens.
+- The screens where a user pays show a small "Powered by Beauty Router" mark, because Beauty Router charges the card and processes the order.
+- The mark is at the bottom of `showCheckout`, under the order summary, and at the bottom of `showPaymentCards`, under the list of cards. The page that says the orders are placed or a draft is saved, and the other screens, do not show it.
+- Show "Powered by Beauty Router" on your own New order page too, with the logo at https://docs.beautyrouter.com/beauty-router-mark.svg in front of the text, about 16 pixels high, and no link. Your own verification page does not need the mark.
+- Link to https://beautyrouter.com/terms/ on your own New order page and verification page. Beauty Router does not record an acceptance there.
 
 ## How to do it
 
