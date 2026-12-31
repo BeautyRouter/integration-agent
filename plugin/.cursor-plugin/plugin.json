@@ -1,7 +1,7 @@
 {
   "name": "beauty-router",
-  "description": "Integrates Beauty Router into your salon software step by step: login, the marketplace, verification, orders, and the product catalog, tested in a browser after each step and matched to the app's design. Sets up the sandbox and, when you say yes, production.",
-  "version": "0.2.0",
+  "description": "Integrates Beauty Router into your salon software step by step: login, the marketplace, verification, orders, and the product catalog, tested in a browser after each step, with your pages around it matched to your app. Sets up the sandbox and, when you say yes, production.",
+  "version": "0.3.0",
   "author": {
     "name": "Beauty Router",
     "email": "dev@beautyrouter.com"

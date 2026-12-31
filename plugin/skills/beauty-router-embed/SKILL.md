@@ -119,9 +119,9 @@ Logging in a user is in `beauty-router-connect`. Building your own New order pag
 
 The product ID comes from the catalog or from a product match.
 
-### Custom design
+### The look
 
-Your team publishes a design for your salon software in the salon software admin area, or the integration agent publishes it through the MCP server. A sandbox publish applies at once. A production publish takes a version already published in the sandbox, applies at once, and Beauty Router reviews it within 24 hours. It applies to every embedded interface session, so your code does not change.
+The Beauty Router pages have one look, the same in every app: blue buttons and links, and the system font of the device. The app's page background shows through. The app's CSS does not reach the pages, so match only the app's own page around them.
 
 ## Check against the guidelines
 

@@ -4,7 +4,7 @@ An agent that integrates [Beauty Router](https://docs.beautyrouter.com/) into yo
 
 1. reads your app and proposes where each part of Beauty Router goes;
 2. builds the integration one step at a time: login, the marketplace, verification, orders, and the catalog with product matching;
-3. after each step, runs your app, tests the step in a browser, fixes what fails, and matches the new pages to your design;
+3. after each step, runs your app, tests the step in a browser, fixes what fails, and matches your pages around the Beauty Router screens to the rest of your app;
 4. opens each finished step in your browser for you to try before the next one;
 5. ends with a commit or a pull request in your project's style, sets up your production app when you say yes, and writes a report you can send to Beauty Router.
 
@@ -23,8 +23,7 @@ Your code stays on your machine, and with your coding agent's model provider. Th
 
 - the settings the agent changes in your sandbox app, such as origins and URL templates;
 - the sandbox actions it runs, such as setting a test salon location's verification status;
-- the design it saves for your app's embedded screens, with your app's own font and image files that the design uses;
-- at the end, only after you sign in to the production environment and say yes to the values it shows: your production app's origins, URL templates, webhook URL, and email settings, and the same design published to production;
+- at the end, only after you sign in to the production environment and say yes to the values it shows: your production app's origins, URL templates, webhook URL, and email settings;
 - the report at the end, only after you read it and say yes.
 
 The agent never sees an app token or a production webhook secret. You generate each one in the admin area and put it into your env file or your production secret store yourself. The one exception is the sandbox webhook secret: the agent gets it from the MCP server's `generate_webhook_secret` tool, in the sandbox only, and writes it straight to your git-ignored env file, never into code, a message, or the report. A webhook secret only checks the signature of the events Beauty Router sends, so it cannot call the API. The agent checks only that the key is there, and uses it only by running your app. Each production step you decline, or that fails, is on the list the agent gives you.
@@ -40,7 +39,7 @@ The agent reads and changes your code, and runs commands in your project. Read t
 Claude Code:
 
 ```bash
-claude plugin marketplace add BeautyRouter/integration-agent@v0.2.0
+claude plugin marketplace add BeautyRouter/integration-agent@v0.3.0
 ```
 
 ```bash
@@ -50,7 +49,7 @@ claude plugin install beauty-router@beauty-router
 Codex:
 
 ```bash
-codex plugin marketplace add BeautyRouter/integration-agent --ref v0.2.0
+codex plugin marketplace add BeautyRouter/integration-agent --ref v0.3.0
 ```
 
 Then install Beauty Router from the Plugins Directory, and restart Codex.
@@ -64,7 +63,7 @@ Cursor: install Beauty Router from the Cursor Marketplace, where Cursor reviews 
 Clone this repository at a tag, read it, and run the install script from it:
 
 ```bash
-git clone --branch v0.2.0 https://github.com/BeautyRouter/integration-agent.git beauty-router-integration-agent
+git clone --branch v0.3.0 https://github.com/BeautyRouter/integration-agent.git beauty-router-integration-agent
 ```
 
 ```bash

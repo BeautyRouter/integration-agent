@@ -1,4 +1,4 @@
-# Step 0: scan and preview
+# Step 0: scan
 
 This step changes no code. It writes only `.beauty-router/integration.json`, at its end.
 
@@ -77,10 +77,3 @@ Propose a default for each decision from the scan and from the guidelines at htt
 8. **Mobile.** Which mobile screens open the marketplace in a web view.
 
 Fast mode shows all of them on one screen, with the defaults, and asks the user to change any. Guided mode asks one at a time, with what each choice changes.
-
-## Preview
-
-1. Read the app's colors, font, and corner radius from its theme.
-2. Save them as a sandbox design through the MCP server ([design.md](design.md)).
-3. Get a preview link with `create_preview_link`, and open it in the user's browser as [loop.md](loop.md#5-hand-over) says. It shows the real marketplace with a verified demo salon location and prices, in the app's colors, before any code changes.
-4. Ask the user to look at it while you start step 1.
