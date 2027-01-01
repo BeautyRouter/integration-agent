@@ -15,7 +15,7 @@ usage() {
 project=${2:-.}
 plugin=$(cd "$(dirname "$0")" && pwd)/plugin
 
-# Codex reads agents as TOML, which scripts/sync.ts generates from the Markdown agents that Claude Code and Cursor read.
+# Codex reads agents as TOML, which scripts/sync.ts generates from the Markdown agents that Claude Code and Grok Build read.
 case $1 in
   claude) skills=.claude/skills agents=.claude/agents source=agents extension=md ;;
   codex) skills=.agents/skills agents=.codex/agents source=codex-agents extension=toml ;;

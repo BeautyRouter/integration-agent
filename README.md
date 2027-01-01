@@ -1,6 +1,6 @@
 # Beauty Router integration agent
 
-An agent that integrates [Beauty Router](https://docs.beautyrouter.com/) into your salon software. It runs in your own coding agent: Claude Code, Codex, or Cursor. It:
+An agent that integrates [Beauty Router](https://docs.beautyrouter.com/) into your salon software. It runs in your own coding agent: Claude Code, Codex, or Grok Build (formerly Cursor). It:
 
 1. reads your app and proposes where each part of Beauty Router goes;
 2. builds the integration one step at a time: login, the marketplace, verification, orders, and the catalog with product matching;
@@ -56,7 +56,7 @@ Then install Beauty Router from the Plugins Directory, and restart Codex.
 
 Both commands pin the marketplace to the tag you reviewed. Without a tag, they follow the default branch, and an update brings whatever it holds.
 
-Cursor: install Beauty Router from the Cursor Marketplace, where Cursor reviews each update before it is listed. A team can also import this repository as a team marketplace in the Cursor dashboard, under Plugins & MCPs. That import follows the branch it names, so a team that pins versions imports a fork it updates by hand.
+Grok Build: in the desktop app, open Customize, find Beauty Router, and install it. It comes from the Grok Build Marketplace, which reviews each update before it is listed. A team can also import this repository as a team marketplace in the Grok Build dashboard, under Plugins & MCPs. That import follows the branch it names, so a team that pins versions imports a fork it updates by hand.
 
 ### Manually
 
@@ -70,23 +70,23 @@ git clone --branch v0.3.0 https://github.com/BeautyRouter/integration-agent.git 
 ./beauty-router-integration-agent/install.sh claude /path/to/your/project
 ```
 
-Use `codex` or `cursor` in place of `claude` for those coding agents. The script only copies files into your project's skills and agents folders. It prints how to add the MCP server for your coding agent.
+In place of `claude`, use `codex` for Codex or `cursor` for Grok Build. The script only copies files into your project's skills and agents folders. It prints how to add the MCP server for your coding agent.
 
 ## Use
 
-Open your project in your coding agent and ask it to integrate Beauty Router into the app. In Claude Code and Cursor you can also run `/beauty-router-integrate`, and in Codex `$beauty-router-integrate`.
+Open your project in your coding agent and ask it to integrate Beauty Router into the app. In Claude Code and Grok Build you can also run `/beauty-router-integrate`, and in Codex `$beauty-router-integrate`.
 
 The agent keeps its decisions and progress in `.beauty-router/integration.json` in your project, and commits it with the integration. A later run, such as an update, starts from it.
 
 ## Layout
 
 - `plugin/`: the plugin. All three coding agents install this folder.
-  - `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json`: one manifest for each coding agent.
+  - `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json`: one manifest for each coding agent. Grok Build reads the `.cursor-plugin` ones.
   - `skills/beauty-router-integrate/`: the entry skill and its references.
   - `skills/beauty-router-*`: the six Beauty Router skills, copied from the docs repository.
-  - `agents/`: the four subagents, which Claude Code and Cursor read.
+  - `agents/`: the four subagents, which Claude Code and Grok Build read.
   - `codex-agents/`: the same subagents as Codex reads them, generated.
-  - `mcp.json`: the MCP server for Codex and Cursor. Claude Code takes it from its manifest.
+  - `mcp.json`: the MCP server for Codex and Grok Build. Claude Code takes it from its manifest.
 - `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, `.agents/plugins/marketplace.json`: this repository as a marketplace for each coding agent.
 - `install.sh`: the manual install.
 - `cli/`: the webhook relay, published as `@beautyrouter/cli`.
@@ -112,4 +112,4 @@ To try the plugin in Claude Code without installing it, start Claude Code in you
 2. Raise `version` in the three manifests in `plugin/`, and run `npm run check`.
 3. Tag the commit as `v<version>`, and push the tag.
 4. When the relay changed, raise `version` in `cli/package.json`, publish it from `cli/` with `npm publish`, and raise the pin in `references/steps.md` to the same version.
-5. Submit the update to each marketplace: Anthropic's plugin submission form, the OpenAI plugin submission portal, and cursor.com/marketplace/publish. Cursor and OpenAI review each update before it is listed.
+5. Submit the update to each marketplace: Anthropic's plugin submission form, the OpenAI plugin submission portal, and cursor.com/marketplace/publish for Grok Build. Grok Build and OpenAI review each update before it is listed.
