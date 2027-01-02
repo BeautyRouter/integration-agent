@@ -63,6 +63,7 @@ For the other parts, use `beauty-router-embed`, `beauty-router-orders`, `beauty-
 - Request and response bodies are JSON, so send `Content-Type: application/json`. The one exception is document uploads, where the body is the file itself.
 - Every Beauty Router ID is `{prefix}-{base62}`, such as `prod-4Fz9QbX2kL`. Treat IDs as opaque strings. Do not parse them or assume their length.
 - Your own IDs (`appSalonLocationId`, `appSalonChainId`, `appUserId`, `externalId`) are any string up to 128 characters.
+- Send each field of an object once. A field sent twice fails with `validation_failed`.
 - Timestamps are ISO 8601 in UTC, such as `2026-10-28T19:03:55Z`. A timestamp with a time zone fails with `validation_failed`. Dates without a time look like `2027-06-30`.
 - Amounts are decimal numbers in dollars, with a `currency` field next to them. The currency is always `"usd"`. An amount with more than two decimal places fails with `validation_failed`.
 - Never treat a `null` amount as `0`. An amount Beauty Router cannot work out is `null`, so do not show it as free.
